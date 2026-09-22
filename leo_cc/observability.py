@@ -839,3 +839,145 @@ def loss_taxonomy_hook(
         "bbr_p95": bbr_p95,
         "recommendation": rec,
     }
+
+
+# ---------------------------------------------------------------------------
+# v3.22 handover-flicker gift (observe only; VELA std.mech / RECONFIG_KINDS)
+# ---------------------------------------------------------------------------
+# Labels detect events as RttHop vs Flicker for composers. Never a send lever.
+# SoftReprobe 0.58 stays load-bearing on both kinds; SoftFlicker 0.85 is review.
+RECONFIG_KINDS = ("RttHop", "Flicker", "Unknown")
+
+
+def _label_reconfig_kind(ev: dict) -> str:
+    """Map a classified detect row to VELA RECONFIG_KINDS.
+
+    RttHop: near a real path HO (fusion near HO is the clean hop signal).
+    Flicker: far from path HO - cruise mobility / pacemaker on_loss leftover.
+    Unknown: no path-HO ground truth (caller passes empty handover list).
+    """
+    if ev.get("near_path_ho"):
+        return "RttHop"
+    if ev.get("nearest_path_ho_dt") is None:
+        return "Unknown"
+    return "Flicker"
+
+
+def classify_handover_flicker(
+    events: list[dict],
+    handovers: list[float],
+    window_s: float = NEAR_HO_WINDOW_S,
+) -> dict:
+    """Post-hoc RttHop vs Flicker labels. Observe only; never a send lever.
+
+    Thin compose surface over classify_loss_taxonomy so VELA can gift onto
+    named kinds without forking Detect / SoftReprobe. Path HO stays
+    fail-closed (never a live detect input).
+    """
+    tax = classify_loss_taxonomy(events, handovers, window_s=window_s)
+    hos = [float(h) for h in handovers]
+    labeled = []
+    kind_counts = {k: 0 for k in RECONFIG_KINDS}
+    for ev in tax["events"]:
+        if not hos:
+            kind = "Unknown"
+        else:
+            kind = _label_reconfig_kind(ev)
+        row = dict(ev)
+        row["reconfig_kind"] = kind
+        labeled.append(row)
+        kind_counts[kind] = kind_counts.get(kind, 0) + 1
+
+    n = len(labeled) or 0
+    hop_n = kind_counts["RttHop"]
+    flick_n = kind_counts["Flicker"]
+    return {
+        **tax,
+        "events": labeled,
+        "reconfig_kinds": list(RECONFIG_KINDS),
+        "kind_counts": kind_counts,
+        "rtt_hop_n": hop_n,
+        "flicker_n": flick_n,
+        "unknown_n": kind_counts["Unknown"],
+        "flicker_frac": _frac(float(flick_n), float(n)) if n else None,
+        "rtt_hop_frac": _frac(float(hop_n), float(n)) if n else None,
+        "gift_note": (
+            "Observe-only RttHop/Flicker labels for VELA std.mech composers. "
+            "SoftReprobe house cut 0.58 stays load-bearing on both. "
+            "SoftFlicker 0.85 is review-only. Do not bump Current. "
+            "No dish / PHY Mbps."
+        ),
+    }
+
+
+def handover_flicker_hook(
+    *,
+    leo_snaps: list[dict],
+    handovers_by_seed: dict[int, list[float]] | None = None,
+    leo_gp: float | None = None,
+    leo_p95: float | None = None,
+    bbr_gp: float | None = None,
+    bbr_p95: float | None = None,
+) -> dict:
+    """Compose-friendly hop/flicker scorecard. Never marks Current / paid."""
+    base = loss_taxonomy_hook(
+        leo_snaps=leo_snaps,
+        handovers_by_seed=handovers_by_seed,
+        leo_gp=leo_gp,
+        leo_p95=leo_p95,
+        bbr_gp=bbr_gp,
+        bbr_p95=bbr_p95,
+    )
+    per_seed = []
+    hop_n = 0
+    flick_n = 0
+    unknown_n = 0
+    for snap in leo_snaps:
+        if not snap:
+            continue
+        seed = snap.get("seed")
+        hos = []
+        if handovers_by_seed is not None and seed in handovers_by_seed:
+            hos = list(handovers_by_seed[seed])
+        elif snap.get("handovers"):
+            hos = list(snap.get("handovers") or [])
+        events = list(snap.get("obs_detect_events") or [])
+        clf = classify_handover_flicker(events, hos)
+        hop_n += int(clf["rtt_hop_n"])
+        flick_n += int(clf["flicker_n"])
+        unknown_n += int(clf["unknown_n"])
+        per_seed.append(
+            {
+                "seed": seed,
+                "kind_counts": clf["kind_counts"],
+                "rtt_hop_n": clf["rtt_hop_n"],
+                "flicker_n": clf["flicker_n"],
+                "unknown_n": clf["unknown_n"],
+                "flicker_frac": clf["flicker_frac"],
+                "far_pacemaker_n": clf["far_pacemaker_n"],
+                "ho_recall": clf["ho_recall"],
+            }
+        )
+    total = hop_n + flick_n + unknown_n
+    return {
+        **base,
+        "hook": "handover_flicker",
+        "reconfig_kinds": list(RECONFIG_KINDS),
+        "rtt_hop_n": hop_n,
+        "flicker_n": flick_n,
+        "unknown_n": unknown_n,
+        "flicker_frac": _frac(float(flick_n), float(total)) if total else None,
+        "flicker_per_seed": per_seed,
+        "current_paid": False,
+        "current_stays": "v3.17 FillGap",
+        "softceil_decision": "REJECT",
+        "lever": "none (observe-only RttHop/Flicker gift)",
+        "gates": {
+            **base.get("gates", {}),
+            "bump_current": False,
+        },
+        "gift_note": (
+            "VELA compose surface: Detect + SoftReprobe; label hop vs flicker "
+            "post-hoc. No CCA change. No merge claim."
+        ),
+    }

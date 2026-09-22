@@ -7,6 +7,20 @@ Dual-gate bars stay gp >= 75 and p95 <= 138.8 on `starlink_v1`.
 Current means stay 82.45 / 76.26 (v3.17 FillGap). This file does not
 retune congestion-control math.
 
+## 0.3.23 - 2026-09-22
+
+- VELA `std.mech` gift surface (no CCA change; Current stays v3.17 FillGap):
+  - `leo_cc/mech_decl.py` — declaration export (`python3 -m leo_cc.mech_decl`)
+    mapping Detect / SoftReprobe / OCE / DualGateGuard / SoftFlicker /
+    TypedLoss onto LeoAware symbols, house cut 0.58, and dual-gate bars.
+  - `classify_handover_flicker` + `handover_flicker_hook` — observe-only
+    RttHop vs Flicker labels over the existing loss taxonomy (path HO
+    fail-closed; never a send lever; never marks Current / paid).
+  - `docs/vela_std_mech_gift.md` + `experiments/test_mech_decl.py`.
+- SoftReprobe house endpoint cut stays 0.58. Detect 1.65 / 0.42 untouched.
+- Constructor defaults stay `use_fill_gap=False` / `use_openslot=False`.
+- Means only. No dish / PHY Mbps.
+
 ## 0.3.22 - 2026-09-17
 
 - Congestive enqueue drops in `leo_cc.sim` now `on_sent` before `on_loss`.

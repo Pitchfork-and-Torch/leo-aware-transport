@@ -2,7 +2,7 @@
 
 **LEO-aware congestion control research prototype** for Starlink-class satellite paths.
 
-**Package:** 0.3.22 (see `CHANGELOG.md`)  
+**Package:** 0.3.23 (see `CHANGELOG.md`)  
 **Current product lock:** LeoAware v3.17 FillGap on `starlink_v1` (82.45 / 76.26)
 
 **Product brief:** [orbitstack.jonbailey.xyz](https://orbitstack.jonbailey.xyz/)  
@@ -70,6 +70,8 @@ leo_cc/
   ascent_path_hint.py # PATHHINT units + fail-closed ingest
   orb_signals.py      # OrbCC-style synthetic telemetry (optional)
   harness.py          # product vs research era constants (starlink_v1 / ope_v36)
+  mech_decl.py        # VELA std.mech declaration export (gift; no CCA change)
+  observability.py    # leftover / detect / loss-tax / handover-flicker observe
   metrics.py          # Goodput, RTT percentiles, loss, Jain fairness
   plotting.py         # Timeseries + throughput-latency figures
 experiments/
@@ -97,6 +99,7 @@ docs/
   leoaware_v311_wetlinks.md
   leoaware_v313_leocc.md      # research-era ingest; not product lock
   leoaware_v317_fillgap.md    # Current product dual-gate lock
+  vela_std_mech_gift.md       # VELA Detect/SoftReprobe/OCE gift export
   leoaware_v318_softceil.md   # leftover cook after FillGap - REJECT vs BBR
   leoaware_v319_starlink_obs.md  # leftover scorecard hooks; not Current
   leoaware_v320_detect_overfire.md  # detect over-fire measure; not Current
