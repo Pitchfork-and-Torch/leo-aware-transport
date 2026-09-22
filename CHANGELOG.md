@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Docs
+- Add `docs/algorithm_notes_2026-09-22.md` — Current FillGap cite rules, constructor honesty, path-hint integrity surface (0.3.22–0.3.24).
+
+
 Package version tracks the public tree. Current product CCA lock is
 separate and does not move on REJECT or observe-only cooks.
 
