@@ -136,8 +136,10 @@ def test_plain_unit():
 def test_role_reject():
     cca = LeoAwareCCA(use_path_hints=True)
     rec0 = cca.reconfigs_detected
+    # Colon/space roles are rejected at encode (wire injection). Ingest still
+    # rejects any ROLE outside the trusted allow-list (e.g. "external").
     frame = encode_path_hint_ascent_d(
-        reconfigured=True, capacity_bps=60e6, epoch=9, role="untrusted:external"
+        reconfigured=True, capacity_bps=60e6, epoch=9, role="external"
     )
     stats = IngestStats()
     ingest_path_hint_stream(cca, frame, now=1.0, stats=stats)

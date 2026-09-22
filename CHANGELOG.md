@@ -7,6 +7,20 @@ Dual-gate bars stay gp >= 75 and p95 <= 138.8 on `starlink_v1`.
 Current means stay 82.45 / 76.26 (v3.17 FillGap). This file does not
 retune congestion-control math.
 
+## 0.3.24 - 2026-09-22
+
+- Package bump lockstep: `CHANGELOG` had advertised 0.3.23 (ROLE token) while
+  `leo_cc.__version__` / `pyproject.toml` / README stayed on 0.3.22.
+- Wire/parse/`on_path_hint` integrity (no CCA / dual-gate change):
+  reject negative and non-finite capacity/RTT/freeze at encode; parse ignores
+  non-finite or negative wire metrics and negative epochs; epoch must be a
+  non-negative int; `on_path_hint` ignores non-finite capacity and
+  `freeze_remaining_s`.
+- `experiments/test_ascent_d_integrity.py` `test_role_reject` now encodes
+  ROLE=`external` (colon roles fail at encode by design) and still asserts
+  ingest `role_rejected`.
+- Current stays v3.17 FillGap 82.45 / 76.26.
+
 ## 0.3.23 - 2026-09-17
 
 - `encode_path_hint_unit(role=...)` rejects whitespace/newlines/non-printable
