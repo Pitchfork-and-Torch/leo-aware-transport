@@ -1,11 +1,18 @@
 # Changelog
 
 Package version tracks the public tree. Current product CCA lock is
-separate and does not move on REJECT or observe-only cooks.
+separate and does not move on REJECT or observe-only research runs.
 
 Dual-gate bars stay gp >= 75 and p95 <= 138.8 on `starlink_v1`.
 Current means stay 82.45 / 76.26 (v3.17 FillGap). This file does not
 retune congestion-control math.
+
+## 0.3.25 - 2026-12-10
+
+- `LeoAwareCCA.on_path_hint` ignores non-finite, non-numeric, boolean, and non-positive `rtt_s`, and ignores boolean, non-integer, and negative `epoch`. Direct hints skip encode and parse, so a bad RTT could hold re-probe forever and a negative epoch could replace a real epoch id. Valid hints are unchanged. No congestion-control retune. Current stays v3.17 FillGap 82.45 / 76.26.
+- `experiments/test_on_path_hint_nonfinite_capacity.py` and `experiments/test_on_path_hint_nonfinite_freeze.py` now run when started as modules. They used to define tests and exit without calling them.
+- `pyproject.toml` names the setuptools build backend, the MIT license, and the public homepage.
+- README states the Python version, `pip install .`, and how to run the checks.
 
 ## 0.3.24 - 2026-09-22
 
@@ -61,7 +68,7 @@ retune congestion-control math.
   (was 0.1.0 / 0.3.9 Crest comment).
 - Current product lock remains v3.17 FillGap on `starlink_v1`
   (82.45 / 76.26, seeds 13, 7, 42, 99, 123).
-- Tree includes later research cooks that did not bump Current:
+- Tree includes later research runs that did not bump Current:
   v3.18 SoftCeil REJECT (82.35 / 76.26), v3.19 leftover observe,
   v3.20 detect over-fire observe, v3.21 on_loss taxonomy
   (REJECT a live loss-burst gate).

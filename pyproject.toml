@@ -1,9 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "leo-aware-transport"
-version = "0.3.24"
+version = "0.3.25"
 description = "LEO-aware congestion control research prototype (Starlink-class dynamics)"
 readme = "README.md"
 requires-python = ">=3.11"
+license = "MIT"
 dependencies = [
   "numpy>=1.24",
   "matplotlib>=3.7",
@@ -12,6 +17,11 @@ dependencies = [
   # transitively, so the leo-run entry point needs it even for endpoint-only runs.
   "reedsolo>=1.7",
 ]
+
+[project.urls]
+Homepage = "https://orbitstack.jonbailey.xyz/"
+Repository = "https://github.com/Pitchfork-and-Torch/leo-aware-transport"
+Changelog = "https://github.com/Pitchfork-and-Torch/leo-aware-transport/blob/main/CHANGELOG.md"
 
 [project.scripts]
 leo-run = "experiments.run_suite:main"

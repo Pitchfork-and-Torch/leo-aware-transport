@@ -36,3 +36,10 @@ def test_finite_freeze_still_applies() -> None:
     cca.on_path_hint(10.0, False, freeze_remaining_s=1.5, freeze_active=True)
     assert cca.freeze_until == 11.5
     assert cca.mode in ("ascent_freeze", "skypulse_freeze")
+
+
+if __name__ == "__main__":
+    test_inf_freeze_remaining_does_not_set_infinite_until()
+    test_nan_freeze_remaining_does_not_set_nan_until()
+    test_finite_freeze_still_applies()
+    print("PASS test_on_path_hint_nonfinite_freeze")

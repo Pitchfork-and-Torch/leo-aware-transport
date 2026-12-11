@@ -42,3 +42,11 @@ def test_finite_capacity_still_applies() -> None:
     cca.use_path_hints = True
     cca.on_path_hint(1.0, False, capacity_bps=80_000_000.0)
     assert cca.hint_capacity_bps == 80_000_000.0
+
+
+if __name__ == "__main__":
+    test_inf_capacity_bps_ignored()
+    test_nan_next_capacity_bps_ignored()
+    test_bool_capacity_bps_ignored()
+    test_finite_capacity_still_applies()
+    print("PASS test_on_path_hint_nonfinite_capacity")

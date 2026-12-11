@@ -988,6 +988,28 @@ class LeoAwareCCA(BaseCCA):
         if capacity_bps and capacity_bps > 0:
             self.hint_capacity_bps = capacity_bps
 
+        # Direct mode skips encode/parse. A non-finite or non-numeric rtt_s
+        # (including the string "inf") used to set reprobe_until to inf and
+        # size cwnd from an infinite BDP. A bool epoch (True == 1) or a
+        # negative epoch used to replace hint_epoch.
+        def _finite_pos(val):
+            if val is None:
+                return None
+            if (
+                isinstance(val, bool)
+                or not isinstance(val, (int, float))
+                or not math.isfinite(float(val))
+                or float(val) <= 0.0
+            ):
+                return None
+            return float(val)
+
+        rtt_s = _finite_pos(rtt_s)
+        if epoch is not None and (
+            isinstance(epoch, bool) or not isinstance(epoch, int) or epoch < 0
+        ):
+            epoch = None
+
         # ASCENT / SkyPulse freeze
         # Non-finite freeze_remaining_s (inf/nan) used to set freeze_until=inf
         # forever when path_hint_mode=direct bypasses encode/parse guards.
