@@ -2,7 +2,7 @@
 
 **LEO-aware congestion control research prototype** for Starlink-class satellite paths.
 
-**Package:** 0.3.24 (see `CHANGELOG.md`)  
+**Package:** 0.3.25 (see `CHANGELOG.md`)  
 **Current product lock:** LeoAware v3.17 FillGap on `starlink_v1` (82.45 / 76.26)
 
 **Product brief:** [orbitstack.jonbailey.xyz](https://orbitstack.jonbailey.xyz/)  
@@ -37,12 +37,20 @@ LEO dynamics break core CCA assumptions (CUBIC, BBR family, etc.):
 
 ## Quick start
 
+Python 3.11 or newer. From this directory:
+
 ```bash
-cd leo-aware-transport
 pip install -r requirements.txt
 python -m experiments.run_suite
 python -m experiments.multi_seed
 python -m experiments.run_trace_suite
+```
+
+Install the package when you want the `leo-run` command (same entry point as `python -m experiments.run_suite`):
+
+```bash
+pip install .
+leo-run
 ```
 
 Outputs land in `results/`:
@@ -56,6 +64,23 @@ Optional single-scenario demo:
 ```bash
 python -m experiments.demo
 ```
+
+## Checks
+
+Each `experiments/test_*.py` module is a standalone check. From this directory:
+
+```bash
+python -m experiments.test_ascent_d_integrity
+python -m experiments.test_ope_integrity
+python -m experiments.test_congestive_enqueue_inflight
+python -m experiments.test_direct_hint_edge_gate
+python -m experiments.test_wetlinks_integrity
+python -m experiments.test_leocc_integrity
+python -m experiments.test_starlink_observability
+python -m experiments.test_on_path_hint_rtt_epoch
+```
+
+`test_ascent_d_integrity` also runs the OPE checks. The `test_path_hint_*.py` and `test_on_path_hint_*.py` modules cover path-hint parsing and direct-hint guards.
 
 ---
 
@@ -353,6 +378,7 @@ See `docs/related_work.md` for LeoCC, OrbCC, SaTCP / StarQUIC-style freezing, an
 | | |
 |--|--|
 | Product landing | https://orbitstack.jonbailey.xyz/ |
+| Source | https://github.com/Pitchfork-and-Torch/leo-aware-transport |
 | ASCENT wire | https://ascent.jonbailey.xyz/ |
 | Changelog | `CHANGELOG.md` |
 

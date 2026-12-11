@@ -3,9 +3,11 @@ Slot-based transport simulation over LeoPath.
 
 One or more flows share a bottleneck buffer. Each slot:
 1) Advance LEO path dynamics
-2) CCA decides sends
-3) Drain bottleneck by capacity
-4) Deliver ACKs after RTT delay; apply congestive vs non-congestive loss
+2) Optional path hint (direct, ASCENT-D, or plain)
+3) Deliver due ACKs
+4) Drain the bottleneck (mobility loss, or enqueue an ACK)
+5) Each flow sends (a full buffer is a congestive loss)
+6) Sample logs every 50 ms
 
 v3.6 physics (Orthogonal Path Entropy + optional soft-QIR):
 - Mobility/path RNG is isolated from per-packet loss RNG so a CCA that
